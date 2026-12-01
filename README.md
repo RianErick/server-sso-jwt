@@ -1,25 +1,52 @@
-# Spring Boot Backend com JWT
+<div align="center">
 
-Este é um projeto Spring Boot que demonstra como implementar autenticação baseada em JWT (JSON Web Tokens) em uma aplicação backend.
+# 🔐 Server JWT
 
-## Descrição
+**Autenticação stateless com JWT em Spring Boot + Spring Security.**
 
-Este projeto oferece um exemplo prático de como implementar autenticação e autorização em um aplicativo Spring Boot usando JWT. O JWT é uma abordagem segura e escalável para autenticar usuários e autorizar suas ações em APIs.
+![Java 17](https://img.shields.io/badge/Java_17-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)
+![Spring Security](https://img.shields.io/badge/Spring_Security-6DB33F?style=for-the-badge&logo=springsecurity&logoColor=white)
+![JWT](https://img.shields.io/badge/JWT-000000?style=for-the-badge&logo=jsonwebtokens&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)
 
-## Funcionalidades
+</div>
 
-- **Autenticação JWT**: O projeto utiliza JWT para autenticar os usuários e gerar tokens de acesso.
+---
 
-- **Boas Práticas de Segurança**: Implementa boas práticas de segurança, como senhas salgadas e armazenadas de forma segura.
+## ✨ O que tem
 
-## Clonando o Projeto
+- Cadastro e login de usuários com senha criptografada (**BCrypt**).
+- Emissão e validação de **JWT** (`java-jwt`), com filtro próprio no Spring Security.
+- API sem sessão: toda rota protegida exige `Authorization: Bearer <token>`.
+- CRUD de usuários protegido, migrações com **Flyway** e Postgres via Docker Compose.
 
-Para clonar este projeto, siga estas etapas:
+## 🔌 Endpoints
 
-1. Abra o terminal e navegue até a pasta onde você deseja clonar o projeto.
+| Método | Rota | Acesso |
+|---|---|---|
+| `POST` | `/auth/create` | público: cria credencial |
+| `POST` | `/auth/login` | público: devolve o token |
+| `GET` | `/user` · `/user/find/{id}` | autenticado |
+| `POST` / `PUT` / `DELETE` | `/user` · `/user/{id}` | autenticado |
 
-2. Use o seguinte comando para clonar o repositório:
+## 🚀 Rodar
 
 ```bash
-git clone https://github.com/seu-usuario/spring-boot-jwt-backend.git
-****
+docker compose up -d                      # Postgres em localhost:5432
+export JWT_SECRET=um-segredo-bem-grande   # chave de assinatura do token
+./mvnw spring-boot:run
+```
+
+Exemplo:
+
+```bash
+curl -X POST localhost:8080/auth/login -H 'Content-Type: application/json' \
+     -d '{"user":"admin","password":"123"}'
+```
+
+## 🏗️ Fluxo
+
+```
+cliente ── POST /auth/login ──► AuthController ── valida senha ──► TokenService gera JWT
+cliente ── Bearer <jwt> ──────► SecurityFilter ── valida token ──► SecurityContext ──► UserController
+```
